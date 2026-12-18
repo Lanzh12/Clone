@@ -27,11 +27,19 @@ jobs:
       - name: Remove translations
         run: find engine -type d -regex ".*/values-[a-z][a-z]\(-r[A-Z][A-Z]\)?$" -exec rm -rf {} +
 
-      - name: Build APK
+      - name: Build pass 1 (download libraries)
         working-directory: engine
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug || true
+
+      - name: Patch broken strings
+        run: |
+          grep -rl 'name="set_location"' ~/.gradle engine --include=*.xml 2>/dev/null | xargs -r sed -i '/formatted=/! s/<string name="set_location"/<string name="set_location" formatted="false"/'
+
+      - name: Build pass 2
+        working-directory: engine
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
