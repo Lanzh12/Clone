@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Accept Android licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
@@ -39,7 +39,13 @@ jobs:
 
       - name: Build pass 2
         working-directory: engine
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace 2>&1 | tee ../build.log
+
+      - name: Error summary
+        if: failure()
+        run: |
+          grep -n -A12 "What went wrong" build.log | head -40
+          grep -n "error:" build.log | head -10
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
