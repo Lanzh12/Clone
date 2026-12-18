@@ -1,0 +1,36 @@
+name: Build Clone App
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_url:
+        description: "URL repo engine"
+        default: "https://github.com/ALEX5402/NewBlackbox"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Clone engine
+        run: git clone --depth 1 "${{ github.event.inputs.repo_url }}" engine
+
+      - name: Build APK
+        working-directory: engine
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: clone-app-apk
+          path: engine/**/build/outputs/apk/**/*.apk
