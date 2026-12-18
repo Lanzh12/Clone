@@ -4,11 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       repo_url:
-        description: "URL repo engine kloning (open source)"
+        description: "URL repo engine"
         default: "https://github.com/ALEX5402/NewBlackbox"
-      branch:
-        description: "Branch (kosongkan untuk default)"
-        default: ""
 
 jobs:
   build:
@@ -21,15 +18,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Clone engine
-        run: |
-          if [ -n "${{ github.event.inputs.branch }}" ]; then
-            git clone --depth 1 -b "${{ github.event.inputs.branch }}" "${{ github.event.inputs.repo_url }}" engine
-          else
-            git clone --depth 1 "${{ github.event.inputs.repo_url }}" engine
-          fi
+        run: git clone --depth 1 "${{ github.event.inputs.repo_url }}" engine
 
       - name: Build APK
         working-directory: engine
@@ -42,4 +32,3 @@ jobs:
         with:
           name: clone-app-apk
           path: engine/**/build/outputs/apk/**/*.apk
-          
