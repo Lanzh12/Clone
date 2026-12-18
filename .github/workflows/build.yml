@@ -24,6 +24,9 @@ jobs:
       - name: Clone engine
         run: git clone --depth 1 "${{ github.event.inputs.repo_url }}" engine
 
+      - name: Remove translations
+        run: find engine -type d -regex ".*/values-[a-z][a-z]\(-r[A-Z][A-Z]\)?$" -exec rm -rf {} +
+
       - name: Build APK
         working-directory: engine
         run: |
